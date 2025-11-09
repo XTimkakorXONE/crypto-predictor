@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:17
+    container_name: crypt-predictor-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cryptdb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend_net
+    env_file:
+      - props.env
+
+  tomcat:
+    image: tomcat:11.0-jdk21
+    container_name: crypt-predictor-tomcat
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: cryptdb
+      JPDA_ADDRESS: "*:5005"
+      JPDA_TRANSPORT: "dt_socket"
+    command: ["catalina.sh", "jpda", "run"]
+    volumes:
+      #  /
+#      - ./frontend/build/libs/crypt-predictor-frontend.war:/usr/local/tomcat/webapps/ROOT.war:ro
+      #  /api
+      - ./backend/build/libs/crypt-predictor-backend.war:/usr/local/tomcat/webapps/ROOT.war:ro
+    ports:
+      - "8080:8080"
+      - "5005:5005"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend_net
+    env_file:
+      - props.env
+
+volumes:
+  db_data:
+
+networks:
+  backend_net:
+    driver: bridge

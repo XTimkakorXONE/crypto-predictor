@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'war'
+}
+
+dependencies {
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    implementation 'org.springframework.security:spring-security-core:6.2.1'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api:6.1.0'
+    compileOnly 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:3.1.1'
+    implementation 'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.0'
+    implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1'
+    implementation 'org.postgresql:postgresql:42.7.4'
+    implementation 'com.zaxxer:HikariCP:5.1.0'
+    implementation 'at.favre.lib:bcrypt:0.10.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.0'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.18.0'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.18.0'
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.3.1'
+    implementation 'org.slf4j:slf4j-api:2.0.16'
+    implementation 'ch.qos.logback:logback-classic:1.5.6'
+    implementation 'jakarta.validation:jakarta.validation-api:3.1.0'
+    implementation 'org.quartz-scheduler:quartz:2.5.0'
+    implementation 'org.eclipse.angus:angus-mail:2.0.3'
+    implementation 'org.reflections:reflections:0.10.2'
+    implementation 'org.javassist:javassist:3.30.2-GA'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testImplementation 'org.mockito:mockito-core:5.12.0'
+}
+
+war {
+    archiveFileName = 'crypt-predictor-backend.war'
+    from('src/main/web') {
+        into ''
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
